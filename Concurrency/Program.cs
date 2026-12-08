@@ -1,5 +1,8 @@
 ﻿// See https://aka.ms/new-console-template for more information
 
+using Concurrency;
+using Concurrency.Checkers;
+
 Console.WriteLine("Hello, World!");
 // await foreach (var i in Test())
 // {
@@ -15,15 +18,8 @@ Console.WriteLine("Hello, World!");
 //     }
 // }
 
-using (var mutex = new Mutex (false, "oreilly.com OneAtATimeDemo"))
-{
-    if (!mutex.WaitOne(TimeSpan.FromSeconds (3), false))
-    {
-        Console.WriteLine ("Another instance of the app is running. Bye!");
-        Console.ReadLine();
-        return;
-    }
-    
-    Console.WriteLine ("Running. Press Enter to exit");
-    Console.ReadLine();
-}
+var generator = new ParallelWithLockGenerator();
+var checker = new ParallelWithLockChecker();
+var spellChecker = new SpellChecker(generator, checker);
+var result = spellChecker.Check(10_000_000, 2);
+Console.WriteLine($"Generated words count: {result.Length}");
